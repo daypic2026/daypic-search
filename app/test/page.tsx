@@ -25,7 +25,7 @@ const steps = [
 export default function HomePage() {
   return (
     <main className="min-h-screen bg-bg-base text-fg-default">
-      <div className="mx-auto flex w-full max-w-[720px] flex-col gap-10 px-5 pb-44 pt-8">
+      <div className="mx-auto flex w-full max-w-[720px] flex-col gap-10 px-5 pb-32 pt-8">
         <section className="flex flex-col gap-5">
           <div className="flex items-start justify-between gap-4">
             <span className="rounded-full bg-primary-soft px-3 py-1.5 text-[12px] font-semibold text-primary-active">DayPic 2.0</span>
@@ -125,15 +125,12 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        <Link href="/test/quote-add" className="flex h-[56px] items-center justify-center rounded-button bg-primary text-[17px] font-bold text-fg-on-primary active:bg-primary-active">
+          내 견적 분석하기
+        </Link>
       </div>
 
-      <div className="fixed bottom-[62px] left-0 right-0 z-40 bg-bg-base/95 px-5 pb-3 pt-3">
-        <div className="mx-auto max-w-[720px]">
-          <Link href="/test/quote-add" className="flex h-[56px] items-center justify-center rounded-button bg-primary text-[17px] font-bold text-fg-on-primary active:bg-primary-active">
-            견적 분석하기
-          </Link>
-        </div>
-      </div>
     </main>
   );
 }

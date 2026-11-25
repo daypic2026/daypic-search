@@ -22,8 +22,8 @@ export default function QuoteBottomNav() {
       <div className="grid grid-cols-5 text-center">
         {navItems.map((item) => {
           const active =
-            item.href === "/test"
-              ? pathname === "/test"
+            item.href === "/test" || item.href === "/"
+              ? pathname === item.href
               : pathname.startsWith(item.href);
 
           return (

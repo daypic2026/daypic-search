@@ -427,7 +427,7 @@ export default function ReviewFlow() {
   return (
     <main className="min-h-screen bg-bg-base text-fg-default">
       <div className="mx-auto flex min-h-screen w-full max-w-[520px] flex-col px-5">
-        <header className="sticky top-0 z-10 flex flex-col gap-3 bg-bg-base pb-2 pt-4">
+        <header className="sticky top-[77px] z-10 flex flex-col gap-3 bg-bg-base pb-2 pt-4">
           <div className="flex h-9 items-center justify-between">
             {idx > 0 ? (
               <button type="button" onClick={back} aria-label="이전 질문" className="-ml-2 flex h-9 w-9 items-center justify-center rounded-button">
