@@ -116,6 +116,105 @@ export type Database = {
           },
         ]
       }
+      reviews: {
+        Row: {
+          artist_id: string | null
+          consent: string
+          contractor_name: string
+          contractor_phone: string
+          contractor_role: string
+          created_at: string
+          expectation: string
+          follow_ups: string[]
+          id: string
+          ip_hash: string | null
+          keywords: string[]
+          opposite: string[]
+          privacy_agreed_at: string
+          products: string[]
+          q7_answer: string
+          q7_type: string
+          scene_reasons: string[]
+          scenes: string[]
+          sentiment: string | null
+          source: string
+          status: string
+          summary: string
+          updated_at: string
+          vendor_name: string
+          vendor_replied_at: string | null
+          vendor_reply: string | null
+          verified_at: string | null
+          wedding_period: string
+        }
+        Insert: {
+          artist_id?: string | null
+          consent: string
+          contractor_name: string
+          contractor_phone: string
+          contractor_role: string
+          created_at?: string
+          expectation: string
+          follow_ups?: string[]
+          id: string
+          ip_hash?: string | null
+          keywords?: string[]
+          opposite?: string[]
+          privacy_agreed_at: string
+          products?: string[]
+          q7_answer: string
+          q7_type: string
+          scene_reasons?: string[]
+          scenes?: string[]
+          source?: string
+          status?: string
+          summary: string
+          updated_at?: string
+          vendor_name: string
+          vendor_replied_at?: string | null
+          vendor_reply?: string | null
+          verified_at?: string | null
+          wedding_period: string
+        }
+        Update: {
+          artist_id?: string | null
+          consent?: string
+          contractor_name?: string
+          contractor_phone?: string
+          contractor_role?: string
+          created_at?: string
+          expectation?: string
+          follow_ups?: string[]
+          id?: string
+          ip_hash?: string | null
+          keywords?: string[]
+          opposite?: string[]
+          privacy_agreed_at?: string
+          products?: string[]
+          q7_answer?: string
+          q7_type?: string
+          scene_reasons?: string[]
+          scenes?: string[]
+          source?: string
+          status?: string
+          summary?: string
+          updated_at?: string
+          vendor_name?: string
+          vendor_replied_at?: string | null
+          vendor_reply?: string | null
+          verified_at?: string | null
+          wedding_period?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_artist_id_fkey"
+            columns: ["artist_id"]
+            isOneToOne: false
+            referencedRelation: "artists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       users: {
         Row: {
           created_at: string | null

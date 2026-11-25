@@ -58,6 +58,8 @@ export const rateLimiters = {
   search: buildLimiter(redis, 60, "1 m", "search"),
   auth: buildLimiter(redis, 10, "1 m", "auth"),
   view: buildLimiter(redis, 5, "1 m", "view"),
+  // 후기 제출. IP 당 10분에 5건.
+  review: buildLimiter(redis, 5, "10 m", "review"),
   // 인증 필요. 작가(=kakaoId) 당.
   cloudinarySign: buildLimiter(redis, 20, "1 m", "cloudinary"),
   mutation: buildLimiter(redis, 30, "1 m", "mutation"),
