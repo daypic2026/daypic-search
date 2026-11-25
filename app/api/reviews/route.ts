@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { serverError } from "@/lib/error-response";
+import { fail } from "@/lib/reviews/respond";
 import { makeRecordId } from "@/lib/ids";
 import { checkRateLimit, getClientIp, rateLimitedResponse, rateLimiters } from "@/lib/rate-limit";
 import {
@@ -44,7 +45,7 @@ type Body = {
   consent?: string;
 };
 
-const bad = (error: string) => NextResponse.json({ ok: false, error }, { status: 400 });
+const bad = (message: string) => fail(400, "VALIDATION", message);
 
 /** 배열이 허용 목록 안의 값만, 중복 없이, 1개 이상 들어있는지 */
 function pickAll(value: unknown, allowed: readonly string[], min = 1): string[] | null {
@@ -141,16 +142,13 @@ export async function POST(request: NextRequest) {
 
     if (error) {
       if (error.code === "23505") {
-        return NextResponse.json(
-          { ok: false, error: "이 연락처로 이미 이 업체 후기를 남기셨어요." },
-          { status: 409 },
-        );
+        return fail(409, "DUPLICATE", "이 연락처로 이미 이 업체 후기를 남기셨어요.");
       }
-      return serverError("reviews:create", error, "후기를 저장하지 못했어요. 잠시 후 다시 시도해주세요.");
+      return serverError("reviews:create", error, "후기를 저장하지 못했어요. 잠시 후 다시 시도해주세요.", 500, { dbError: true });
     }
 
     return NextResponse.json({ ok: true, id, status: "pending" }, { status: 201 });
   } catch (error) {
-    return serverError("reviews:create", error, "후기를 저장하지 못했어요.");
+    return serverError("reviews:create", error, "후기를 저장하지 못했어요.", 500, { dbError: true });
   }
 }

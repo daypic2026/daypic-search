@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { serverError } from "@/lib/error-response";
+import { fail } from "@/lib/reviews/respond";
 import { belongsTo, getOwnerArtist, maskPhone } from "@/lib/reviews/owner";
 
 /** 작가 대시보드: 내 업체로 들어온 후기 전체 (확인 대기 포함) */
 export async function GET(req: NextRequest) {
   try {
     const artist = await getOwnerArtist(req);
-    if (!artist) return NextResponse.json({ ok: false, error: "작가 로그인이 필요해요." }, { status: 401 });
+    if (!artist) return fail(401, "UNAUTHORIZED", "작가 로그인이 필요해요.");
 
     const first = artist.name.trim().split(/\s+/)[0]?.replace(/[%,()]/g, "") ?? "";
     const supabase = getSupabaseAdmin();

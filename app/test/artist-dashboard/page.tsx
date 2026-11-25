@@ -45,6 +45,13 @@ const actions = [
     href: "/artist/quotes",
     button: "견적함",
   },
+  {
+    icon: "💬",
+    title: "후기 관리",
+    desc: "고객 후기 링크를 보내고, 계약 고객인지 확인하고, 답글을 답니다.",
+    href: "/test/artist-reviews",
+    button: "후기 관리",
+  },
 ];
 
 const steps = [

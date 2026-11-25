@@ -14,8 +14,11 @@ const navItems = [
 export default function QuoteBottomNav() {
   const pathname = usePathname();
 
+  // 후기 남기기는 질문에만 집중하도록 탭바를 숨긴다
+  if (pathname === "/test/review") return null;
+
   return (
-    <nav className="fixed bottom-0 left-1/2 z-50 w-full max-w-[430px] -translate-x-1/2 border-t border-[#FFE1EC] bg-white/95 px-4 pb-5 pt-3 backdrop-blur">
+    <nav className="fixed bottom-0 left-1/2 z-50 w-full max-w-[430px] -translate-x-1/2 border-t border-border-default bg-bg-base/95 px-4 pb-5 pt-3 backdrop-blur">
       <div className="grid grid-cols-5 text-center">
         {navItems.map((item) => {
           const active =
@@ -31,7 +34,7 @@ export default function QuoteBottomNav() {
             >
               <span
                 className={`text-2xl leading-none ${
-                  active ? "text-[#FF6B9D]" : "text-[#B8AEB8]"
+                  active ? "text-primary" : "text-fg-subtle"
                 }`}
               >
                 {item.icon}
@@ -39,7 +42,7 @@ export default function QuoteBottomNav() {
 
               <span
                 className={`text-[11px] font-black ${
-                  active ? "text-[#FF6B9D]" : "text-[#B8AEB8]"
+                  active ? "text-primary" : "text-fg-subtle"
                 }`}
               >
                 {item.label}

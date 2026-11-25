@@ -1,5 +1,6 @@
 import { createHash } from "crypto";
 import { getSupabaseAdmin } from "@/lib/supabase";
+import { findArtistRow } from "@/lib/artist-lookup";
 import { normalizeVendor } from "./constants";
 import type { ReviewForStats } from "./stats";
 
@@ -28,8 +29,7 @@ function toStats(rows: StatRow[]): ReviewForStats[] {
 
 /** 작가 id 로 연결됐거나, 고객이 적은 업체 이름이 작가 이름과 같은 후기 */
 export async function fetchVerifiedForArtist(artistId: string): Promise<ReviewForStats[]> {
-  const supabase = getSupabaseAdmin();
-  const { data: artist } = await supabase.from("artists").select("id, name").eq("id", artistId).maybeSingle();
+  const artist = await findArtistRow(artistId);
   if (!artist) return [];
   return fetchVerified({ artistId: artist.id, vendorName: artist.name });
 }

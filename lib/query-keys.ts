@@ -22,5 +22,10 @@ export const queryKeys = {
 
   artistClosed: () => ["artist-closed"] as const,
 
+  reviews: {
+    summary: (artistId: string) => ["reviews", "summary", artistId] as const,
+    mine: () => ["reviews", "mine"] as const,
+  },
+
   health: () => ["health"] as const,
 };

@@ -23,6 +23,7 @@ import ArtistSidebar from "./_components/ArtistSidebar";
 import ArtistHero from "./_components/ArtistHero";
 import ArtistPortfolio from "./_components/ArtistPortfolio";
 import ArtistLightbox from "./_components/ArtistLightbox";
+import ArtistReviews from "./_components/ArtistReviews";
 
 export default function ArtistDetailPage() {
   const router = useRouter();
@@ -231,6 +232,8 @@ export default function ArtistDetailPage() {
               videoThumbs={videoThumbs}
               onOpenLightbox={openLightbox}
             />
+
+            <ArtistReviews artistId={String(artist.id)} />
           </div>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { serverError } from "@/lib/error-response";
+import { fail } from "@/lib/reviews/respond";
 import { checkRateLimit, getClientIp, rateLimitedResponse, rateLimiters } from "@/lib/rate-limit";
 import { fetchVerified, fetchVerifiedForArtist } from "@/lib/reviews/server";
 import { summarize } from "@/lib/reviews/stats";
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
     const artistId = request.nextUrl.searchParams.get("artistId")?.trim() ?? "";
     const vendor = request.nextUrl.searchParams.get("vendor")?.trim().slice(0, 60) ?? "";
     if (!artistId && vendor.length < 2) {
-      return NextResponse.json({ ok: false, error: "artistId 또는 vendor 가 필요해요." }, { status: 400 });
+      return fail(400, "VALIDATION", "artistId 또는 vendor 가 필요해요.");
     }
 
     const rows = artistId ? await fetchVerifiedForArtist(artistId) : await fetchVerified({ vendorName: vendor });
