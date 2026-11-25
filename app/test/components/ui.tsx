@@ -7,7 +7,7 @@ export function Page({ children, cta }: { children: React.ReactNode; cta?: React
     <main className="min-h-screen bg-bg-base text-fg-default">
       <div className={`mx-auto flex w-full max-w-[720px] flex-col gap-8 px-5 pt-6 ${cta ? "pb-48" : "pb-28"}`}>{children}</div>
       {cta && (
-        <div className="fixed bottom-16 left-1/2 z-40 w-full max-w-[720px] -translate-x-1/2 bg-bg-base/95 px-5 pb-3 pt-3">
+        <div className="fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] left-1/2 z-40 w-full max-w-[720px] -translate-x-1/2 bg-bg-base/95 px-5 pb-3 pt-3">
           {cta}
         </div>
       )}

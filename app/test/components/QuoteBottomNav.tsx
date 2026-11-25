@@ -15,9 +15,6 @@ const navItems = [
 export default function QuoteBottomNav() {
   const pathname = usePathname();
 
-  // 후기 남기기는 질문에만 집중하도록 탭바를 숨긴다
-  if (pathname === "/test/review") return null;
-
   return (
     <nav className="fixed bottom-0 left-1/2 z-50 w-full max-w-[720px] -translate-x-1/2 border-t border-border-default bg-bg-base/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
       <div className="grid h-16 grid-cols-5 text-center">

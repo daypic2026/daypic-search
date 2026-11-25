@@ -417,8 +417,16 @@ function CategoryList({
   onBack: () => void;
   onOpenDetail: (id: string) => void;
 }) {
+  // 처음엔 관심·검토중 업체 3곳을 비교 대상으로 (폰 한 화면 기준, 최대 4곳)
+  const [picked, setPicked] = useState<string[]>(() =>
+    selectedQuotes.filter((q) => q.status !== "rejected").slice(0, 3).map((q) => q.id),
+  );
+  const togglePick = (id: string) =>
+    setPicked((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : prev.length >= 4 ? prev : [...prev, id]));
+  const compared = selectedQuotes.filter((q) => picked.includes(q.id));
+
   return (
-    <Page cta={<PrimaryButton href="/test/quote-compare">관심 업체 비교하기 <ArrowRight size={18} aria-hidden /></PrimaryButton>}>
+    <Page cta={<PrimaryButton href="/test/quote-compare">{compared.length}곳 AI 비교 분석 <ArrowRight size={18} aria-hidden /></PrimaryButton>}>
       <section className="flex flex-col gap-2">
         <button type="button" onClick={onBack} aria-label="견적함으로" className="-ml-2 flex h-9 w-9 items-center justify-center">
           <ChevronLeft size={24} aria-hidden />
@@ -426,31 +434,42 @@ function CategoryList({
         <h1 className="text-[26px] font-bold">{categoryInfo.label} 견적 {selectedQuotes.length}개</h1>
       </section>
 
+      {compared.length > 0 && (
+        <Section title="한눈에 비교" right={<span className="text-[13px] text-fg-muted">최대 4곳</span>}>
+          <CompareTable quotes={compared} onOpen={onOpenDetail} />
+        </Section>
+      )}
+
       {(["favorite", "review", "rejected"] as QuoteStatus[]).map((status) =>
         grouped[status].length ? (
           <Section key={status} title={<>{statusInfo[status].label} <span className="text-primary">{grouped[status].length}</span></>}>
             <div className="flex flex-col gap-2">
-              {grouped[status].map((quote) => (
-                <button
-                  key={quote.id}
-                  type="button"
-                  onClick={() => onOpenDetail(quote.id)}
-                  className={`flex items-center justify-between gap-3 rounded-card p-4 text-left ring-1 ring-border-default active:scale-[0.99] ${status === "rejected" ? "bg-bg-subtle opacity-70" : "bg-bg-base"}`}
-                >
-                  <span className="flex min-w-0 flex-col gap-1.5">
-                    <b className="truncate text-[16px]">{quote.vendorName}</b>
-                    <span className="flex flex-wrap gap-1.5">
-                      <Pill tone="muted">원본 {quote.originalCount}</Pill>
-                      <Pill tone="muted">보정 {quote.retouchedCount}</Pill>
-                      {quote.missingCount > 0 && <Pill tone="warn">확인 필요 {quote.missingCount}</Pill>}
-                    </span>
-                  </span>
-                  <span className="flex flex-none items-center gap-1 text-[16px] font-bold">
-                    {quote.price}
-                    <ChevronRight size={18} className="text-fg-subtle" aria-hidden />
-                  </span>
-                </button>
-              ))}
+              {grouped[status].map((quote) => {
+                const on = picked.includes(quote.id);
+                return (
+                  <div key={quote.id} className={`flex items-stretch overflow-hidden rounded-card ring-1 ${on ? "ring-primary" : "ring-border-default"} ${status === "rejected" ? "opacity-70" : ""}`}>
+                    <button
+                      type="button"
+                      onClick={() => togglePick(quote.id)}
+                      aria-pressed={on}
+                      aria-label={`${quote.vendorName} 비교에 ${on ? "빼기" : "넣기"}`}
+                      className={`flex w-14 flex-none items-center justify-center ${on ? "bg-primary text-fg-on-primary" : "bg-bg-subtle text-fg-subtle"}`}
+                    >
+                      <CheckCircle2 size={22} aria-hidden />
+                    </button>
+                    <button type="button" onClick={() => onOpenDetail(quote.id)} className="flex min-w-0 flex-1 items-center justify-between gap-3 bg-bg-base p-4 text-left active:bg-bg-subtle">
+                      <span className="flex min-w-0 flex-col gap-1">
+                        <b className="truncate text-[16px]">{quote.vendorName}</b>
+                        <span className="text-[13px] text-fg-muted">원본 {quote.originalCount} · 보정 {quote.retouchedCount}</span>
+                      </span>
+                      <span className="flex flex-none items-center gap-1 text-[16px] font-bold">
+                        {quote.price}
+                        <ChevronRight size={18} className="text-fg-subtle" aria-hidden />
+                      </span>
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           </Section>
         ) : null,
@@ -458,6 +477,48 @@ function CategoryList({
 
       <SecondaryButton href="/test/quote-add"><Plus size={16} aria-hidden /> 이 업종에 견적 추가</SecondaryButton>
     </Page>
+  );
+}
+
+/** 업체를 열로 놓고 항목을 행으로. 폰에서 3곳까지는 한 화면, 4곳이면 옆으로 밀어서(스크롤바 없음) */
+function CompareTable({ quotes: list, onOpen }: { quotes: QuoteItem[]; onOpen: (id: string) => void }) {
+  const rows: [string, (q: QuoteItem) => React.ReactNode][] = [
+    ["기본가", (q) => <b className="text-[14px]">{q.price}</b>],
+    ["최종 예상", (q) => <span className="text-[12px] font-semibold text-primary-active">{q.expectedPrice}</span>],
+    ["원본", (q) => q.originalCount],
+    ["보정본", (q) => q.retouchedCount],
+    ["확인 필요", (q) => (q.missingCount ? <span className="font-semibold text-warning">{q.missingCount}건</span> : "없음")],
+  ];
+  const cheapest = list.reduce((m, q) => (parseInt(q.price) < parseInt(m.price) ? q : m), list[0]);
+  return (
+    <div className="-mx-5 overflow-x-auto px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <table className="w-full min-w-[320px] border-separate border-spacing-0 text-[13px]">
+        <thead>
+          <tr>
+            <th className="sticky left-0 z-10 min-w-[68px] bg-bg-base" />
+            {list.map((q) => (
+              <th key={q.id} className="min-w-[88px] px-1 pb-2 align-top">
+                <button type="button" onClick={() => onOpen(q.id)} className="flex min-h-[84px] w-full flex-col items-center justify-center gap-1 rounded-button bg-bg-subtle px-2 py-2.5">
+                  <span className="line-clamp-2 text-[14px] font-bold leading-tight">{q.vendorName}</span>
+                  {q.id === cheapest.id && list.length > 1 && <Pill tone="success">최저가</Pill>}
+                  {q.status === "favorite" && <Pill>관심</Pill>}
+                </button>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([label, cell]) => (
+            <tr key={label}>
+              <th scope="row" className="sticky left-0 z-10 min-w-[68px] whitespace-nowrap border-t border-border-default bg-bg-base py-3 pr-2 text-left font-normal text-fg-muted">{label}</th>
+              {list.map((q) => (
+                <td key={q.id} className="whitespace-nowrap border-t border-border-default px-1 py-3 text-center">{cell(q)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

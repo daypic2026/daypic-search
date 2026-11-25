@@ -384,7 +384,7 @@ export default function ReviewFlow() {
   if (step === "done") {
     const picked = [...a.keywords, ...a.opposite];
     return (
-      <main className="min-h-screen bg-bg-subtle pb-16 text-fg-default">
+      <main className="min-h-screen bg-bg-subtle pb-28 text-fg-default">
         <div className="mx-auto flex w-full max-w-[520px] flex-col gap-4 px-5 pt-8">
           <h1 className="whitespace-pre-line text-[26px] font-bold leading-[1.35]">{"후기가 접수됐어요.\n고마워요!"}</h1>
           <p className="text-[15px] leading-6 text-fg-muted">
@@ -425,8 +425,8 @@ export default function ReviewFlow() {
   }
 
   return (
-    <main className="min-h-screen bg-bg-base text-fg-default">
-      <div className="mx-auto flex min-h-screen w-full max-w-[520px] flex-col px-5">
+    <main className="min-h-screen bg-bg-base pb-20 text-fg-default">
+      <div className="mx-auto flex min-h-[calc(100dvh-8rem)] w-full max-w-[520px] flex-col px-5">
         <header className="sticky top-14 z-10 flex flex-col gap-3 bg-bg-base pb-2 pt-4">
           <div className="flex h-9 items-center justify-between">
             {idx > 0 ? (
@@ -435,7 +435,7 @@ export default function ReviewFlow() {
               </button>
             ) : (
               <span className="text-[15px] font-bold">
-                고봄 <span className="font-medium text-fg-muted">후기</span>
+                후기 남기기
               </span>
             )}
             <span className="text-[13px] text-fg-muted">
@@ -453,7 +453,7 @@ export default function ReviewFlow() {
           <div className="mt-5">{body}</div>
         </section>
 
-        <footer className="sticky bottom-0 flex flex-col gap-2 bg-bg-base pb-6 pt-3">
+        <footer className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] flex flex-col gap-2 bg-bg-base pb-3 pt-3">
           <p role="alert" className="min-h-6 text-[14px] text-danger">{hint}</p>
           {cta}
         </footer>

@@ -320,6 +320,7 @@ export default function QuotePreferencePage() {
   const [draft, setDraft] = useState<QuoteDraft | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [selectedComboId, setSelectedComboId] = useState<string | null>(null);
+  const [hint, setHint] = useState("");
 
   useEffect(() => {
     const saved = localStorage.getItem("quoteDraft");
@@ -349,25 +350,38 @@ export default function QuotePreferencePage() {
 
   const canProceed = selected.length > 0;
 
+  // 빠른 선택 뒤에도 자유롭게 고칠 수 있게: 고른 걸 빼거나, 꽉 찼으면 안내
   const toggleOption = (id: string) => {
     setSelectedComboId(null);
+    setHint("");
 
-    setSelected((prev) => {
-      if (prev.includes(id)) {
-        return prev.filter((item) => item !== id);
-      }
-
-      if (prev.length >= MAX_SELECTED) {
-        return prev;
-      }
-
-      return [...prev, id];
-    });
+    if (selected.includes(id)) {
+      setSelected(selected.filter((item) => item !== id));
+      return;
+    }
+    if (selected.length >= MAX_SELECTED) {
+      setHint(`최대 ${MAX_SELECTED}개예요. 고른 것 하나를 눌러 빼고 다시 골라주세요.`);
+      return;
+    }
+    setSelected([...selected, id]);
   };
 
+  // 같은 조합을 다시 누르면 해제
   const applyCombination = (combo: Combination) => {
+    setHint("");
+    if (selectedComboId === combo.id) {
+      setSelected([]);
+      setSelectedComboId(null);
+      return;
+    }
     setSelected(combo.optionIds.slice(0, MAX_SELECTED));
     setSelectedComboId(combo.id);
+  };
+
+  const resetSelection = () => {
+    setSelected([]);
+    setSelectedComboId(null);
+    setHint("");
   };
 
   const getRank = (id: string) => {
@@ -415,9 +429,12 @@ export default function QuotePreferencePage() {
   return (
     <Page
       cta={
+        <>
+        {hint && <p role="alert" className="mb-2 rounded-button bg-fg-default px-4 py-3 text-center text-[14px] text-fg-on-primary">{hint}</p>}
         <PrimaryButton onClick={handleNext} disabled={!canProceed}>
           {canProceed ? `이 기준으로 결과 보기 (${selected.length})` : "기준을 하나 이상 골라주세요"}
         </PrimaryButton>
+        </>
       }
     >
       <PageTitle
@@ -428,7 +445,7 @@ export default function QuotePreferencePage() {
       />
 
       <Section title="빠르게 고르기">
-        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
+        <div className="grid grid-cols-2 gap-2">
           {combinations.map((combo) => {
             const on = selectedComboId === combo.id;
             return (
@@ -437,19 +454,32 @@ export default function QuotePreferencePage() {
                 type="button"
                 onClick={() => applyCombination(combo)}
                 aria-pressed={on}
-                className={`w-[200px] flex-none rounded-card p-4 text-left transition active:scale-[0.98] ${
+                className={`rounded-card p-4 text-left transition active:scale-[0.98] ${
                   on ? "bg-primary text-fg-on-primary" : "bg-bg-subtle text-fg-default"
                 }`}
               >
                 <p className="text-[15px] font-bold">{combo.title}</p>
-                <p className={`mt-1.5 text-[13px] leading-5 ${on ? "text-fg-on-primary/85" : "text-fg-muted"}`}>{combo.desc}</p>
+                <p className={`mt-1 text-[12px] leading-[18px] ${on ? "text-fg-on-primary/85" : "text-fg-muted"}`}>{combo.desc}</p>
               </button>
             );
           })}
         </div>
       </Section>
 
-      <Section title="직접 고르기" right={<span className="text-[14px] font-semibold text-primary">{selected.length} / {MAX_SELECTED}</span>}>
+      <Section
+        title="직접 고르기"
+        right={
+          <span className="flex items-center gap-3 text-[14px] font-semibold">
+            {selected.length > 0 && (
+              <button type="button" onClick={resetSelection} className="text-fg-muted underline underline-offset-2">
+                초기화
+              </button>
+            )}
+            <span className="text-primary">{selected.length} / {MAX_SELECTED}</span>
+          </span>
+        }
+      >
+        <p className="-mt-1 text-[13px] text-fg-muted">빠른 선택 후에도 눌러서 빼거나 바꿀 수 있어요.</p>
         <div className="flex flex-col gap-2">
           {options.map((option) => {
             const rank = getRank(option.id);
