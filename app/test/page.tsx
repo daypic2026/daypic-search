@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { BarChart3, ChevronRight, MessageSquareWarning, ShieldCheck } from "lucide-react";
+import { BarChart3, ChevronRight, MessageSquareHeart, MessageSquareWarning, ShieldCheck } from "lucide-react";
 
 const promises = [
   { icon: ShieldCheck, title: "계약한 고객만", desc: "업체가 계약 명단과 맞춰 확인한 후기만 공개해요" },
@@ -44,12 +44,13 @@ export default function HomePage() {
           <Link href="/test/quote-add" className="flex h-[56px] items-center justify-center rounded-button bg-primary text-[17px] font-bold text-fg-on-primary active:bg-primary-active">
             견적 분석하기
           </Link>
-          <Link href="/test/review" className="flex items-center justify-between rounded-card bg-bg-subtle px-5 py-4 text-[15px]">
-            <span>
-              <b>촬영을 마치셨나요?</b>
-              <span className="text-fg-muted"> 1분 후기 남기기</span>
+          <Link href="/test/review" className="flex items-center gap-4 rounded-card bg-primary-soft px-5 py-4 ring-1 ring-primary/30">
+            <MessageSquareHeart size={28} className="flex-none text-primary" aria-hidden />
+            <span className="flex flex-1 flex-col">
+              <b className="text-[16px]">결혼식을 마치셨나요?</b>
+              <span className="text-[14px] text-fg-muted">1분 후기로 다음 신부님을 도와주세요</span>
             </span>
-            <ChevronRight size={20} className="text-fg-subtle" aria-hidden />
+            <ChevronRight size={20} className="text-primary" aria-hidden />
           </Link>
         </section>
 

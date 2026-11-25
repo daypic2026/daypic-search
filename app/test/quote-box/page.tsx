@@ -1,18 +1,9 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
-  ChevronRight,
-  FileText,
-  Heart,
-  Plus,
-  Search,
-  X,
-} from "lucide-react";
+import { AlertTriangle, ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { Card, Page, PageTitle, Pill, PrimaryButton, SecondaryButton, Section } from "../components/ui";
 
 type QuoteStatus = "favorite" | "review" | "rejected";
 type DetailTab = "summary" | "table" | "raw";
@@ -340,139 +331,76 @@ export default function QuoteBoxPage() {
     setViewMode("detail");
   };
 
-  return (
-    <main className="min-h-screen bg-[#fffafb] text-[#222237]">
-      <div className="mx-auto min-h-screen max-w-[1120px] px-4 pb-32 pt-5 sm:px-6">
-        <TopHeader />
+  if (viewMode === "detail" && activeQuote && selectedCategoryInfo) {
+    return <QuoteDetail quote={activeQuote} activeTab={activeTab} onTabChange={setActiveTab} onBack={() => setViewMode("category")} />;
+  }
 
-        {viewMode === "folders" && <FolderHome onOpenCategory={openCategory} />}
+  if (viewMode === "category" && selectedCategoryInfo) {
+    return (
+      <CategoryList
+        categoryInfo={selectedCategoryInfo}
+        selectedQuotes={selectedQuotes}
+        grouped={grouped}
+        onBack={() => {
+          setSelectedCategory(null);
+          setViewMode("folders");
+        }}
+        onOpenDetail={openDetail}
+      />
+    );
+  }
 
-        {viewMode === "category" && selectedCategoryInfo && (
-          <CategoryList
-            categoryInfo={selectedCategoryInfo}
-            selectedQuotes={selectedQuotes}
-            grouped={grouped}
-            onBack={() => {
-              setSelectedCategory(null);
-              setViewMode("folders");
-            }}
-            onOpenDetail={openDetail}
-          />
-        )}
-
-        {viewMode === "detail" && activeQuote && selectedCategoryInfo && (
-          <QuoteDetail
-            quote={activeQuote}
-            activeTab={activeTab}
-            onTabChange={setActiveTab}
-            onBack={() => setViewMode("category")}
-          />
-        )}
-      </div>
-
-      <BottomNav />
-    </main>
-  );
-}
-
-function TopHeader() {
-  return (
-    <header className="flex items-center justify-between">
-      <Link href="/test" className="flex items-center gap-2">
-        <img src="/daypic-logo.png" alt="daypic" className="h-10 w-auto" />
-      </Link>
-
-      <Link
-        href="/test/quote-add"
-        className="flex h-10 items-center gap-1 rounded-full bg-[#c46b8d] px-4 text-xs font-black text-white shadow-lg shadow-[#c46b8d]/20"
-      >
-        <Plus size={15} />
-        견적 추가
-      </Link>
-    </header>
-  );
+  return <FolderHome onOpenCategory={openCategory} />;
 }
 
 function FolderHome({ onOpenCategory }: { onOpenCategory: (id: string) => void }) {
+  const withQuotes = categories.filter((c) => quotes.some((q) => q.category === c.id));
+  const empty = categories.filter((c) => !quotes.some((q) => q.category === c.id));
   return (
-    <>
-      <section className="mt-5 rounded-[30px] bg-[#222237] p-6 text-white">
-        <div className="flex gap-4">
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-black text-[#f2b6c9]">고봄 견적함</p>
-            <h1 className="mt-3 text-[30px] font-black leading-tight tracking-[-0.07em]">
-              받은 견적을
-              <br />
-              업종별로 정리해요
-            </h1>
-            <p className="mt-4 text-sm font-bold leading-6 text-white/70">
-              카톡, DM, 문자로 받은 견적을 한곳에 모아두고 정리할 수 있어요.
-            </p>
-          </div>
+    <Page>
+      <PageTitle
+        eyebrow="견적함"
+        title="받은 견적을 업종별로 모아요"
+        right={<Link href="/test/quote-add" className="flex items-center gap-1 text-[14px] font-semibold text-primary"><Plus size={16} aria-hidden /> 견적 추가</Link>}
+      />
 
-          <div className="hidden shrink-0 self-end sm:block">
-            <DdaomImage src="/daypic2/character1.png" size="medium" />
-          </div>
+      <Section title="정리 중인 견적">
+        <div className="flex flex-col gap-2">
+          {withQuotes.map((category) => {
+            const list = quotes.filter((q) => q.category === category.id);
+            const favoriteCount = list.filter((q) => q.status === "favorite").length;
+            const missingCount = list.reduce((sum, q) => sum + q.missingCount, 0);
+            return (
+              <button
+                key={category.id}
+                type="button"
+                onClick={() => onOpenCategory(category.id)}
+                className="flex items-center gap-4 rounded-card bg-bg-base p-4 text-left ring-1 ring-border-default active:scale-[0.99]"
+              >
+                <span className="flex h-12 w-12 flex-none items-center justify-center rounded-button bg-primary-soft text-[22px]">{category.icon}</span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <b className="text-[16px]">{category.label}</b>
+                  <span className="text-[13px] text-fg-muted">관심 {favoriteCount} · 확인 필요 {missingCount}건</span>
+                </span>
+                <span className="text-[18px] font-bold text-primary">{list.length}</span>
+                <ChevronRight size={18} className="text-fg-subtle" aria-hidden />
+              </button>
+            );
+          })}
         </div>
+      </Section>
 
-        <div className="mt-5 flex justify-end sm:hidden">
-          <DdaomImage src="/daypic2/character1.png" size="small" />
+      <Section title="아직 비어 있는 업종">
+        <div className="grid grid-cols-3 gap-2">
+          {empty.map((category) => (
+            <Link key={category.id} href="/test/quote-add" className="flex flex-col items-center gap-1 rounded-card bg-bg-subtle py-4 text-[13px] text-fg-muted">
+              <span className="text-[20px]">{category.icon}</span>
+              {category.label}
+            </Link>
+          ))}
         </div>
-      </section>
-
-      <section className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {categories.map((category) => {
-          const categoryQuotes = quotes.filter((quote) => quote.category === category.id);
-          const favoriteCount = categoryQuotes.filter((q) => q.status === "favorite").length;
-          const missingCount = categoryQuotes.reduce((sum, q) => sum + q.missingCount, 0);
-
-          return (
-            <button
-              key={category.id}
-              type="button"
-              onClick={() => onOpenCategory(category.id)}
-              className="rounded-[22px] bg-white p-4 text-left shadow-sm ring-1 ring-[#f0e5eb] transition active:scale-[0.98]"
-            >
-              <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[18px] bg-[#fff0f5] text-xl">
-                  {category.icon}
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="truncate text-[19px] font-black tracking-[-0.06em]">
-                      {category.label}
-                    </h2>
-                    <ChevronRight size={17} className="shrink-0 text-[#c46b8d]" />
-                  </div>
-                  <p className="mt-1 text-xs font-bold text-[#8b7d86]">
-                    {category.description}
-                  </p>
-                </div>
-              </div>
-
-              {categoryQuotes.length > 0 ? (
-                <div className="mt-4 flex items-center justify-between rounded-[18px] bg-[#fffafb] px-4 py-3">
-                  <div>
-                    <p className="text-xs font-black">전체 견적</p>
-                    <p className="mt-1 text-xs font-bold text-[#8b7d86]">
-                      관심 {favoriteCount}개 · 확인필요 {missingCount}건
-                    </p>
-                  </div>
-                  <p className="text-lg font-black text-[#c46b8d]">
-                    {categoryQuotes.length}개
-                  </p>
-                </div>
-              ) : (
-                <div className="mt-4 rounded-[18px] border border-dashed border-[#eadde4] px-4 py-3 text-xs font-black text-[#b09aa7]">
-                  아직 저장된 견적이 없어요
-                </div>
-              )}
-            </button>
-          );
-        })}
-      </section>
-    </>
+      </Section>
+    </Page>
   );
 }
 
@@ -490,112 +418,46 @@ function CategoryList({
   onOpenDetail: (id: string) => void;
 }) {
   return (
-    <>
-      <section className="mt-5 rounded-[26px] bg-white p-5 shadow-sm ring-1 ring-[#f0e5eb]">
-        <button
-          type="button"
-          onClick={onBack}
-          className="flex items-center gap-1 text-xs font-black text-[#8b7d86]"
-        >
-          <ArrowLeft size={16} />
-          견적함으로 돌아가기
+    <Page cta={<PrimaryButton href="/test/quote-compare">관심 업체 비교하기 <ArrowRight size={18} aria-hidden /></PrimaryButton>}>
+      <section className="flex flex-col gap-2">
+        <button type="button" onClick={onBack} aria-label="견적함으로" className="-ml-2 flex h-9 w-9 items-center justify-center">
+          <ChevronLeft size={24} aria-hidden />
         </button>
-
-        <div className="mt-5 flex items-center gap-3">
-          <div className="flex h-14 w-14 items-center justify-center rounded-[20px] bg-[#fff0f5] text-2xl">
-            {categoryInfo.icon}
-          </div>
-          <div>
-            <h1 className="text-[28px] font-black tracking-[-0.07em]">
-              {categoryInfo.label} 견적함
-            </h1>
-            <p className="mt-1 text-sm font-bold text-[#8b7d86]">
-              총 {selectedQuotes.length}개 견적을 정리하고 있어요.
-            </p>
-          </div>
-        </div>
-
-        <Link
-          href="/test/quote-add"
-          className="mt-5 flex h-13 w-full items-center justify-center gap-2 rounded-[18px] bg-[#c46b8d] text-sm font-black text-white shadow-lg shadow-[#c46b8d]/20"
-        >
-          <Plus size={17} />
-          견적 추가하기
-        </Link>
-
-        <div className="mt-5 grid grid-cols-3 gap-2">
-          <CountCard label="관심업체" value={grouped.favorite.length} icon={<Heart size={18} />} />
-          <CountCard label="검토중" value={grouped.review.length} icon={<Search size={18} />} />
-          <CountCard label="제외" value={grouped.rejected.length} icon={<X size={18} />} />
-        </div>
+        <h1 className="text-[26px] font-bold">{categoryInfo.label} 견적 {selectedQuotes.length}개</h1>
       </section>
 
-      <section className="mt-4 space-y-4">
-        <StatusBlock status="favorite" items={grouped.favorite} onOpenDetail={onOpenDetail} />
-        <StatusBlock status="review" items={grouped.review} onOpenDetail={onOpenDetail} />
-        <StatusBlock status="rejected" items={grouped.rejected} onOpenDetail={onOpenDetail} />
-      </section>
-
-      <div className="fixed bottom-[72px] left-0 right-0 z-40 bg-gradient-to-t from-[#fffafb] via-[#fffafb] to-transparent px-4 pb-4 pt-8">
-        <Link
-          href="/test/quote-preference"
-          className="mx-auto flex h-[54px] max-w-[720px] items-center justify-center gap-2 rounded-[20px] bg-[#c46b8d] text-sm font-black text-white shadow-lg shadow-[#c46b8d]/20"
-        >
-          관심업체 비교 시작하기
-          <ArrowRight size={17} />
-        </Link>
-      </div>
-    </>
-  );
-}
-
-function StatusBlock({
-  status,
-  items,
-  onOpenDetail,
-}: {
-  status: QuoteStatus;
-  items: QuoteItem[];
-  onOpenDetail: (id: string) => void;
-}) {
-  const info = statusInfo[status];
-
-  return (
-    <div className="rounded-[24px] bg-white p-4 shadow-sm ring-1 ring-[#f0e5eb]">
-      <div className="mb-3">
-        <h2 className="text-xl font-black tracking-[-0.06em]">
-          {info.icon} {info.label} <span className="text-[#c46b8d]">{items.length}</span>
-        </h2>
-        <p className="mt-1 text-sm font-bold text-[#8b7d86]">{info.desc}</p>
-      </div>
-
-      <div className="space-y-2">
-        {items.map((quote) => (
-          <button
-            key={quote.id}
-            type="button"
-            onClick={() => onOpenDetail(quote.id)}
-            className="flex w-full items-center justify-between gap-3 rounded-[18px] border border-[#f0e5eb] bg-white px-4 py-4 text-left active:scale-[0.99]"
-          >
-            <div className="min-w-0">
-              <h3 className="truncate text-base font-black">{quote.vendorName}</h3>
-              <p className="mt-1 text-xs font-bold text-[#8b7d86]">
-                확인필요 {quote.missingCount}건 · ★ {quote.rating}
-              </p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                <Chip text={`원본 ${quote.originalCount}`} />
-                <Chip text={`보정 ${quote.retouchedCount}`} />
-              </div>
+      {(["favorite", "review", "rejected"] as QuoteStatus[]).map((status) =>
+        grouped[status].length ? (
+          <Section key={status} title={<>{statusInfo[status].label} <span className="text-primary">{grouped[status].length}</span></>}>
+            <div className="flex flex-col gap-2">
+              {grouped[status].map((quote) => (
+                <button
+                  key={quote.id}
+                  type="button"
+                  onClick={() => onOpenDetail(quote.id)}
+                  className={`flex items-center justify-between gap-3 rounded-card p-4 text-left ring-1 ring-border-default active:scale-[0.99] ${status === "rejected" ? "bg-bg-subtle opacity-70" : "bg-bg-base"}`}
+                >
+                  <span className="flex min-w-0 flex-col gap-1.5">
+                    <b className="truncate text-[16px]">{quote.vendorName}</b>
+                    <span className="flex flex-wrap gap-1.5">
+                      <Pill tone="muted">원본 {quote.originalCount}</Pill>
+                      <Pill tone="muted">보정 {quote.retouchedCount}</Pill>
+                      {quote.missingCount > 0 && <Pill tone="warn">확인 필요 {quote.missingCount}</Pill>}
+                    </span>
+                  </span>
+                  <span className="flex flex-none items-center gap-1 text-[16px] font-bold">
+                    {quote.price}
+                    <ChevronRight size={18} className="text-fg-subtle" aria-hidden />
+                  </span>
+                </button>
+              ))}
             </div>
+          </Section>
+        ) : null,
+      )}
 
-            <div className="shrink-0 text-right">
-              <p className="text-base font-black text-[#c46b8d]">{quote.price}</p>
-              <ChevronRight size={17} className="ml-auto mt-2 text-[#c46b8d]" />
-            </div>
-          </button>
-        ))}
-      </div>
-    </div>
+      <SecondaryButton href="/test/quote-add"><Plus size={16} aria-hidden /> 이 업종에 견적 추가</SecondaryButton>
+    </Page>
   );
 }
 
@@ -610,215 +472,89 @@ function QuoteDetail({
   onTabChange: (tab: DetailTab) => void;
   onBack: () => void;
 }) {
+  const tabs: [DetailTab, string][] = [["summary", "요약"], ["table", "견적표"], ["raw", "원문"]];
   return (
-    <>
-      <section className="mt-5 rounded-[26px] bg-white p-5 shadow-sm ring-1 ring-[#f0e5eb]">
-        <button
-          type="button"
-          onClick={onBack}
-          className="flex items-center gap-1 text-xs font-black text-[#8b7d86]"
-        >
-          <ArrowLeft size={16} />
-          목록으로 돌아가기
+    <Page cta={<PrimaryButton href="/test/quote-preference">이 견적 분석 보기 <ArrowRight size={18} aria-hidden /></PrimaryButton>}>
+      <section className="flex flex-col gap-2">
+        <button type="button" onClick={onBack} aria-label="목록으로" className="-ml-2 flex h-9 w-9 items-center justify-center">
+          <ChevronLeft size={24} aria-hidden />
         </button>
-
-        <div className="mt-5 flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-black text-[#c46b8d]">{quote.categoryLabel}</p>
-            <h1 className="mt-1 text-[30px] font-black tracking-[-0.07em]">
-              {quote.vendorName}
-            </h1>
-            <p className="mt-2 text-sm font-bold text-[#8b7d86]">
-              확인필요 {quote.missingCount}건 · ★ {quote.rating}
-            </p>
-          </div>
-
-          <DdaomImage src="/daypic2/character3.png" size="small" />
-        </div>
+        <span className="text-[13px] font-semibold text-primary">{quote.categoryLabel}</span>
+        <h1 className="text-[26px] font-bold">{quote.vendorName}</h1>
       </section>
 
-      <section className="mt-4 rounded-[26px] bg-white p-5 shadow-sm ring-1 ring-[#f0e5eb]">
-        <div className="grid grid-cols-2 overflow-hidden rounded-[22px] ring-1 ring-[#f0e5eb]">
-          <div className="p-5">
-            <p className="text-xs font-bold text-[#8b7d86]">기본 견적</p>
-            <p className="mt-2 text-[28px] font-black">{quote.price}</p>
-          </div>
-          <div className="bg-[#fff0f5] p-5">
-            <p className="text-xs font-bold text-[#c46b8d]">예상 최종가</p>
-            <p className="mt-2 text-[24px] font-black text-[#c46b8d]">
-              {quote.expectedPrice}
-            </p>
-          </div>
-        </div>
+      <div className="grid grid-cols-2 gap-3">
+        <Card tone="subtle">
+          <p className="text-[13px] text-fg-muted">기본 견적</p>
+          <p className="mt-1 text-[24px] font-bold">{quote.price}</p>
+        </Card>
+        <Card tone="accent">
+          <p className="text-[13px] text-primary-active">예상 최종가</p>
+          <p className="mt-1 text-[22px] font-bold text-primary-active">{quote.expectedPrice}</p>
+        </Card>
+      </div>
 
-        <div className="mt-5 grid grid-cols-3 border-b border-[#f0e5eb] text-center text-sm font-black">
-          <Tab active={activeTab === "summary"} onClick={() => onTabChange("summary")}>
-            요약
-          </Tab>
-          <Tab active={activeTab === "table"} onClick={() => onTabChange("table")}>
-            견적표
-          </Tab>
-          <Tab active={activeTab === "raw"} onClick={() => onTabChange("raw")}>
-            원문
-          </Tab>
-        </div>
+      <div className="flex gap-1 rounded-button bg-bg-subtle p-1" role="tablist">
+        {tabs.map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === key}
+            onClick={() => onTabChange(key)}
+            className={`h-10 flex-1 rounded-button text-[14px] font-semibold ${activeTab === key ? "bg-bg-base text-fg-default shadow-card" : "text-fg-muted"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
-        <div className="mt-5">
-          {activeTab === "summary" && (
-            <div className="space-y-4">
-              <InfoBox title="핵심 요약" items={quote.summary} />
-              <WarningBox title={`확인 필요 ${quote.missingCount}건`} items={quote.missingItems} />
-            </div>
-          )}
-
-          {activeTab === "table" && (
-            <div className="overflow-hidden rounded-[20px] ring-1 ring-[#f0e5eb]">
-              {quote.table.map((row) => (
-                <div
-                  key={row.label}
-                  className="grid grid-cols-[0.8fr_1fr_1fr] border-b border-[#f7edf2] px-4 py-4 text-xs last:border-b-0"
-                >
-                  <p className="font-black">{row.label}</p>
-                  <p className="font-black text-[#c46b8d]">{row.value}</p>
-                  <p className="font-bold text-[#7c6f7c]">{row.memo}</p>
-                </div>
+      {activeTab === "summary" && (
+        <div className="flex flex-col gap-3">
+          <Card>
+            <b className="text-[15px]">핵심 요약</b>
+            <ul className="mt-3 flex flex-col gap-2">
+              {quote.summary.map((item) => (
+                <li key={item} className="flex gap-2 text-[14px]">
+                  <CheckCircle2 size={17} className="mt-0.5 flex-none text-primary" aria-hidden />
+                  {item}
+                </li>
               ))}
-            </div>
-          )}
-
-          {activeTab === "raw" && (
-            <pre className="whitespace-pre-wrap rounded-[20px] bg-[#f8f5f8] p-5 font-sans text-sm font-bold leading-7 text-[#5f5865]">
-              {quote.rawText}
-            </pre>
+            </ul>
+          </Card>
+          {quote.missingItems.length > 0 && (
+            <Card tone="warn">
+              <b className="text-[15px] text-warning">확인 필요 {quote.missingCount}건</b>
+              <ul className="mt-3 flex flex-col gap-2">
+                {quote.missingItems.map((item) => (
+                  <li key={item} className="flex gap-2 text-[14px]">
+                    <AlertTriangle size={16} className="mt-0.5 flex-none text-warning" aria-hidden />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </Card>
           )}
         </div>
-      </section>
+      )}
 
-      <div className="fixed bottom-[72px] left-0 right-0 z-40 bg-gradient-to-t from-[#fffafb] via-[#fffafb] to-transparent px-4 pb-4 pt-8">
-        <Link
-          href="/test/quote-preference"
-          className="mx-auto flex h-[54px] max-w-[720px] items-center justify-center gap-2 rounded-[20px] bg-[#c46b8d] text-sm font-black text-white shadow-lg shadow-[#c46b8d]/20"
-        >
-          비교 분석 시작하기
-          <ArrowRight size={17} />
-        </Link>
-      </div>
-    </>
-  );
-}
+      {activeTab === "table" && (
+        <div className="overflow-hidden rounded-card ring-1 ring-border-default">
+          {quote.table.map((row) => (
+            <div key={row.label} className="grid grid-cols-[88px_1fr] gap-3 border-b border-border-default px-4 py-3 last:border-b-0">
+              <span className="text-[13px] text-fg-muted">{row.label}</span>
+              <span className="flex flex-col">
+                <span className="text-[14px] font-semibold">{row.value}</span>
+                <span className="text-[12px] text-fg-muted">{row.memo}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
 
-function CountCard({ label, value, icon }: { label: string; value: number; icon: ReactNode }) {
-  return (
-    <div className="rounded-[18px] bg-[#fffafb] p-4 ring-1 ring-[#f0e5eb]">
-      <div className="flex items-center justify-between">
-        <p className="text-xs font-black text-[#8b7d86]">{label}</p>
-        <div className="text-[#c46b8d]">{icon}</div>
-      </div>
-      <p className="mt-2 text-[28px] font-black tracking-[-0.05em]">{value}개</p>
-    </div>
-  );
-}
-
-function Chip({ text }: { text: string }) {
-  return (
-    <span className="rounded-full bg-[#f8f5f8] px-2 py-1 text-[11px] font-bold text-[#7c6f7c]">
-      {text}
-    </span>
-  );
-}
-
-function Tab({
-  active,
-  children,
-  onClick,
-}: {
-  active: boolean;
-  children: ReactNode;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`border-b-2 py-3 ${
-        active ? "border-[#c46b8d] text-[#c46b8d]" : "border-transparent text-[#8b7d86]"
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
-
-function InfoBox({ title, items }: { title: string; items: string[] }) {
-  return (
-    <div className="rounded-[22px] bg-white p-5 ring-1 ring-[#f0e5eb]">
-      <h3 className="text-base font-black">{title}</h3>
-      <div className="mt-4 space-y-3">
-        {items.map((item) => (
-          <div key={item} className="flex gap-2 text-sm font-bold text-[#5f5865]">
-            <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-[#c46b8d]" />
-            <span>{item}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function WarningBox({ title, items }: { title: string; items: string[] }) {
-  return (
-    <div className="rounded-[22px] bg-[#fff8f3] p-5 ring-1 ring-[#f5dfcf]">
-      <h3 className="text-base font-black text-[#b86440]">{title}</h3>
-      <div className="mt-4 space-y-3">
-        {items.map((item) => (
-          <div key={item} className="flex gap-2 text-sm font-bold text-[#6f5a50]">
-            <span>⚠</span>
-            <span>{item}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function DdaomImage({
-  src = "/daypic2/character1.png",
-  size = "medium",
-}: {
-  src?: string;
-  size?: "small" | "medium" | "large";
-}) {
-  const sizeClass =
-    size === "small" ? "h-16 w-16" : size === "large" ? "h-28 w-28" : "h-24 w-24";
-
-  return <img src={src} alt="따옴이" className={`${sizeClass} object-contain`} />;
-}
-
-function BottomNav() {
-  return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-[#f0e5eb] bg-white/95 backdrop-blur">
-      <div className="mx-auto grid max-w-5xl grid-cols-5 px-2 py-2 text-center text-[11px] font-semibold text-[#aaa0aa]">
-        <Link href="/test" className="rounded-2xl py-2">
-          <div className="text-lg leading-none">⌂</div>
-          <div className="mt-1">홈</div>
-        </Link>
-        <Link href="/test/quote-add" className="rounded-2xl py-2">
-          <div className="text-lg leading-none">＋</div>
-          <div className="mt-1">견적추가</div>
-        </Link>
-        <Link href="/test/quote-box" className="rounded-2xl py-2 text-[#c46b8d]">
-          <div className="text-lg leading-none">▱</div>
-          <div className="mt-1">견적함</div>
-        </Link>
-        <Link href="/artists" className="rounded-2xl py-2">
-          <div className="text-lg leading-none">⌕</div>
-          <div className="mt-1">작가찾기</div>
-        </Link>
-        <Link href="/mypage" className="rounded-2xl py-2">
-          <div className="text-lg leading-none">○</div>
-          <div className="mt-1">마이</div>
-        </Link>
-      </div>
-    </nav>
+      {activeTab === "raw" && (
+        <pre className="whitespace-pre-wrap rounded-card bg-bg-subtle p-5 font-sans text-[14px] leading-7 text-fg-default">{quote.rawText}</pre>
+      )}
+    </Page>
   );
 }

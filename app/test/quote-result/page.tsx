@@ -1,15 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import Image from "next/image";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  AlertTriangle,
-  ArrowRight,
-  CheckCircle2,
-  HelpCircle,
-  Sparkles,
-} from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { AlertTriangle, ArrowRight, Copy, HelpCircle } from "lucide-react";
+import { apiFetch } from "@/lib/api-client";
+import type { ReviewSummary } from "@/lib/reviews/stats";
+import ReviewSummaryView from "@/app/components/reviews/ReviewSummaryView";
+import { Card, Page, PageTitle, Pill, PrimaryButton, Section } from "../components/ui";
 
 type QuoteDraft = {
   category?: string;
@@ -270,490 +268,162 @@ export default function QuoteResultPage() {
   ];
 
   return (
-    <main className="min-h-screen bg-[#fdfcff] text-[#222237]">
-      <div className="mx-auto min-h-screen max-w-5xl px-5 pb-52 pt-5 sm:px-8 lg:px-10">
-        <section className="relative overflow-hidden rounded-[30px] bg-white px-6 py-7 shadow-sm ring-1 ring-[#ece8f0] sm:px-10 sm:py-10">
-          <div className="absolute -right-14 -top-14 h-36 w-36 rounded-full bg-[#f4e8f0]" />
-          <div className="absolute right-8 bottom-10 hidden h-20 w-20 rounded-[28px] bg-[#f7f3fa] sm:block" />
+    <Page cta={<PrimaryButton href="/test/quote-box">견적함에 보관하기 <ArrowRight size={18} aria-hidden /></PrimaryButton>}>
+      <PageTitle
+        back="/test/quote-preference"
+        eyebrow={`${categoryLabel} · ${vendorName}`}
+        title={<>기본가는 괜찮지만,<br />옵션 포함 최종가를 봐야 해요</>}
+        desc={recommendation.desc}
+        right={<Link href="/test/quote-preference" className="text-[14px] font-semibold text-primary">기준 수정</Link>}
+      />
 
-          <div className="absolute right-4 top-16 z-20">
-            <div className="relative h-[86px] w-[112px] sm:h-[140px] sm:w-[185px]">
-              <Image
-                src="/daypic2/character1.png"
-                alt="고봄 분석 결과 캐릭터"
-                fill
-                priority
-                className="object-contain"
-              />
-            </div>
-          </div>
-
-          <div className="relative z-10">
-            <div className="flex items-center justify-between gap-3">
-              <Link
-                href="/test"
-                className="inline-flex rounded-full bg-[#f7edf3] px-4 py-2 text-xs font-extrabold text-[#c46b8d] ring-1 ring-[#efe1e8]"
-              >
-                고봄
-              </Link>
-
-              <Link
-                href="/test/quote-preference"
-                className="inline-flex rounded-full bg-white px-4 py-2 text-xs font-extrabold text-[#c46b8d] shadow-sm ring-1 ring-[#efe1e8]"
-              >
-                기준 수정 ›
-              </Link>
-            </div>
-
-            <div className="mt-8 max-w-[520px] pr-24 sm:mt-10 sm:pr-44">
-              <p className="text-xs font-black text-[#c46b8d] sm:text-sm">
-                {categoryLabel} 분석 결과
-              </p>
-
-              <h1 className="mt-3 text-[20px] font-black leading-[1.35] tracking-[-0.055em] sm:text-[42px]">
-                기본 견적과
-                <br />
-                <span className="text-[#c46b8d]">추가 옵션</span>을
-                정리했어요
-              </h1>
-
-              <p className="mt-4 text-[13px] leading-6 text-[#6d6876] sm:text-[16px] sm:leading-7">
-                복잡한 견적서를 선택 기준으로 바꾸고
-                <br />
-                실제 최종 비용까지 함께 확인해요.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="mt-5 rounded-[26px] bg-[#222237] px-5 py-4 text-white shadow-sm sm:p-6">
-          <p className="text-xs font-black text-[#e5a9bf]">AI 한 줄 분석</p>
-
-          <h2 className="mt-3 text-[18px] font-black leading-[1.3] tracking-[-0.05em] sm:text-[28px]">
-            기본가는 괜찮지만,
-            <br />
-            옵션 포함 최종가를 봐야 해요.
-          </h2>
-
-          <p className="mt-4 text-[13px] font-bold leading-[1.6] text-white/75">
-            {recommendation.desc}
-          </p>
-        </section>
-
-        <section className="mt-5 rounded-[30px] bg-white p-5 shadow-sm ring-1 ring-[#ece8f0] sm:p-7">
-          <div className="grid grid-cols-2 gap-3">
-            <CostCard title="기본 견적" value="95만원" desc="현재 확인된 기본가" />
-            <CostCard
-              title="옵션 포함 예상"
-              value="145~180만원"
-              desc="대표/2인/앨범/출장비 포함 가능"
-              highlight
-            />
-          </div>
-
-          <p className="mt-4 rounded-[20px] bg-[#f8eef2] px-4 py-3 text-[13px] font-bold leading-6 text-[#4b3f48]">
-            95만원은 기본가에 가깝고, 선택 옵션에 따라 실제 결제 금액은 더
-            높아질 수 있어요.
-          </p>
-        </section>
-
-        <section className="mt-5 rounded-[30px] bg-white p-5 shadow-sm ring-1 ring-[#ece8f0] sm:p-7">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-xs font-black text-[#c46b8d] sm:text-sm">
-                견적서 완성도
-              </p>
-              <h2 className="mt-2 text-[28px] font-black tracking-[-0.06em]">
-                {completeness}%
-              </h2>
-              <p className="mt-1 text-[12px] font-bold text-[#6d6876]">
-                총 {totalCount}개 표준 항목 중 {confirmedCount}개 확인
-              </p>
-            </div>
-
-            <div className="rounded-[20px] bg-[#f8eef2] px-4 py-3 text-center text-[#c46b8d]">
-              <p className="text-[11px] font-black">확인필요</p>
-              <p className="text-2xl font-black">{checkCount}건</p>
-            </div>
-          </div>
-
-          <div className="mt-5 h-3 overflow-hidden rounded-full bg-[#f8eef2]">
-            <div
-              className="h-full rounded-full bg-[#c46b8d]"
-              style={{ width: `${completeness}%` }}
-            />
-          </div>
-
-          <div className="mt-5 grid grid-cols-3 gap-2">
-            <MiniStat label="확인됨" value={`${confirmedCount}개`} />
-            <MiniStat label="확인필요" value={`${checkCount}개`} />
-            <MiniStat label="미확인" value={`${missingCount}개`} />
-          </div>
-        </section>
-
-        <section className="mt-5 rounded-[30px] bg-white p-5 shadow-sm ring-1 ring-[#ece8f0] sm:p-7">
-          <h2 className="text-[20px] font-black leading-[1.35] tracking-[-0.055em] text-[#c46b8d]">
-            기본 견적 표준표
-          </h2>
-
-          <p className="mt-2 text-[13px] font-bold leading-6 text-[#6d6876]">
-            업체 상품명을 빼고, 선택에 필요한 항목만 정리했어요.
-          </p>
-
-          <div className="mt-5 overflow-hidden rounded-[24px] ring-1 ring-[#ece8f0]">
-            <div className="grid grid-cols-[0.9fr_1.1fr_1.2fr] bg-[#f8eef2] px-3 py-3 text-[11px] font-black text-[#c46b8d]">
-              <div>항목</div>
-              <div className="text-center">내용</div>
-              <div className="text-right">메모</div>
-            </div>
-
-            <div className="divide-y divide-[#f0eaf0] bg-white">
-              {standardFields
-                .filter((item) => item.status !== "missing")
-                .map((item) => (
-                  <StandardTableRow key={item.id} item={item} />
-                ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="mt-5 rounded-[30px] bg-white p-5 shadow-sm ring-1 ring-[#ece8f0] sm:p-7">
-          <h2 className="text-[20px] font-black leading-[1.35] tracking-[-0.055em] text-[#c46b8d]">
-            추가 옵션 정리
-          </h2>
-
-          <p className="mt-2 text-[13px] font-bold leading-6 text-[#6d6876]">
-            실제 최종 비용을 바꾸는 옵션들이에요.
-          </p>
-
-          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {optionItems.map((item) => (
-              <OptionCard key={item.id} item={item} />
-            ))}
-          </div>
-        </section>
-
-        <section className="mt-5 rounded-[30px] bg-white p-5 shadow-sm ring-1 ring-[#ece8f0] sm:p-7">
-          <SectionHeader
-            title="AI 해석"
-            badge="핵심 4개"
-            icon={<Sparkles size={20} />}
-          />
-
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <AnalysisCard
-              title="기본가"
-              value="명확함"
-              desc="기본 견적과 주요 제공 항목이 비교적 잘 정리되어 있어요."
-              level="good"
-            />
-            <AnalysisCard
-              title="옵션"
-              value="주의"
-              desc="대표 지정, 2인 촬영, 앨범, 출장비에 따라 최종가가 달라져요."
-              level="check"
-            />
-            <AnalysisCard
-              title="계약 규정"
-              value="확인됨"
-              desc="계약금, 잔금일, 취소 시점별 위약금 기준이 명시되어 있어요."
-              level="good"
-            />
-            <AnalysisCard
-              title="최종 비용"
-              value="확인 필요"
-              desc="내가 선택할 옵션을 포함한 최종 견적을 다시 받아야 해요."
-              level="check"
-            />
-          </div>
-        </section>
-
-        <section className="mt-5 rounded-[30px] bg-white p-5 shadow-sm ring-1 ring-[#ece8f0] sm:p-7">
-          <SectionHeader
-            title="추가 확인이 필요한 항목"
-            badge={`${checkItems.length + missingItems.length}개`}
-            icon={<AlertTriangle size={20} />}
-          />
-
-          <div className="mt-4 space-y-3">
-            {[...checkItems, ...missingItems].map((item) => (
-              <MissingCard key={item.id} item={item} />
-            ))}
-          </div>
-        </section>
-
-        <section className="mt-5 rounded-[30px] bg-white p-5 shadow-sm ring-1 ring-[#ece8f0] sm:p-7">
-          <h2 className="text-[20px] font-black leading-[1.35] tracking-[-0.055em]">
-            선택 기준 반영
-          </h2>
-
-          {preference?.combination && (
-            <div className="mt-4 rounded-[22px] bg-[#f8eef2] p-4">
-              <p className="text-xs font-black text-[#c46b8d]">선택 조합</p>
-              <p className="mt-1 text-[15px] font-black">
-                {preference.combination.title}
-              </p>
-              <p className="mt-1 text-xs font-bold leading-5 text-[#6d6876]">
-                {preference.combination.desc}
-              </p>
-            </div>
-          )}
-
-          <div className="mt-4 flex flex-wrap gap-2">
-            {selectedPreferences.map((item) => (
-              <span
-                key={`${item.id}-${item.rank}`}
-                className="rounded-full bg-[#f8eef2] px-3 py-2 text-xs font-black text-[#c46b8d]"
-              >
-                {item.rank}순위 · {item.title}
-              </span>
-            ))}
-          </div>
-        </section>
-
-        <section className="mt-5 rounded-[30px] bg-white p-5 shadow-sm ring-1 ring-[#ece8f0] sm:p-7">
-          <h2 className="text-[20px] font-black leading-[1.35] tracking-[-0.055em]">
-            최종 의견
-          </h2>
-
-          <div className="mt-4 rounded-[24px] bg-[#fdfcff] p-5 ring-1 ring-[#ece8f0]">
-            <p className="text-[13px] font-black text-[#c46b8d]">
-              {recommendation.level}
-            </p>
-            <p className="mt-3 text-[13px] font-bold leading-7 text-[#4b3f48]">
-              {recommendation.action}
-            </p>
-          </div>
-        </section>
-
-        <section className="mt-5 rounded-[30px] bg-white p-5 shadow-sm ring-1 ring-[#ece8f0] sm:p-7">
-          <h2 className="text-[20px] font-black leading-[1.35] tracking-[-0.055em]">
-            업체에 꼭 확인할 질문
-          </h2>
-
-          <div className="mt-4 space-y-3">
-            {questions.map((question) => (
-              <QuestionItem key={question} text={question} />
-            ))}
-          </div>
-        </section>
+      <div className="grid grid-cols-2 gap-3">
+        <Card tone="subtle">
+          <p className="text-[13px] text-fg-muted">기본 견적</p>
+          <p className="mt-1 text-[24px] font-bold tracking-[-0.03em]">95만원</p>
+          <p className="mt-1 text-[12px] text-fg-muted">현재 확인된 기본가</p>
+        </Card>
+        <Card tone="accent">
+          <p className="text-[13px] text-primary-active">옵션 포함 예상</p>
+          <p className="mt-1 whitespace-nowrap text-[20px] font-bold tracking-[-0.03em] text-primary-active">145~180만원</p>
+          <p className="mt-1 text-[12px] text-fg-muted">대표·2인·앨범·출장비 포함 시</p>
+        </Card>
       </div>
 
-      <div className="fixed bottom-[74px] left-0 right-0 z-40 bg-gradient-to-t from-[#fdfcff] via-[#fdfcff] to-transparent px-5 pb-4 pt-8">
-        <div className="mx-auto max-w-5xl">
-          <Link
-            href="/test/quote-box"
-            className="flex h-[52px] w-full items-center justify-center gap-2 rounded-[20px] bg-[#c46b8d] text-[15px] font-black text-white shadow-lg shadow-[#c46b8d]/25 transition active:scale-[0.98]"
-          >
-            이 비교 진단서 견적함에 보관하기
-            <ArrowRight size={18} />
-          </Link>
+      <Section title="계약 전에 꼭 물어보세요" right={<Pill tone="warn">{checkItems.length + missingItems.length}개</Pill>}>
+        <div className="flex flex-col gap-2">
+          {[...checkItems, ...missingItems].map((item) => (
+            <MissingRow key={item.id} item={item} />
+          ))}
         </div>
-      </div>
-    </main>
-  );
-}
+        <Card tone="subtle" className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <b className="text-[15px]">업체에 보낼 질문</b>
+            <button
+              type="button"
+              onClick={() => navigator.clipboard.writeText(questions.join("\n"))}
+              className="flex items-center gap-1 text-[13px] font-semibold text-primary"
+            >
+              <Copy size={14} aria-hidden /> 전체 복사
+            </button>
+          </div>
+          <ol className="flex list-decimal flex-col gap-2 pl-5 text-[14px] leading-6">
+            {questions.map((q) => (
+              <li key={q}>{q}</li>
+            ))}
+          </ol>
+        </Card>
+      </Section>
 
-function CostCard({
-  title,
-  value,
-  desc,
-  highlight,
-}: {
-  title: string;
-  value: string;
-  desc: string;
-  highlight?: boolean;
-}) {
-  return (
-    <div
-      className={`rounded-[22px] p-4 ring-1 ${
-        highlight
-          ? "bg-[#f8eef2] ring-[#ead0dc]"
-          : "bg-[#fdfcff] ring-[#ece8f0]"
-      }`}
-    >
-      <p className="text-[11px] font-black text-[#8b7d86]">{title}</p>
-      <p
-        className={`mt-2 text-[24px] font-black tracking-[-0.06em] ${
-          highlight ? "text-[#c46b8d]" : "text-[#222237]"
-        }`}
-      >
-        {value}
-      </p>
-      <p className="mt-1 text-[11px] font-bold leading-5 text-[#6d6876]">
-        {desc}
-      </p>
-    </div>
-  );
-}
-
-function MiniStat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-[18px] bg-[#fdfcff] px-3 py-3 text-center ring-1 ring-[#ece8f0]">
-      <p className="text-[11px] font-bold text-[#8b7d86]">{label}</p>
-      <p className="mt-1 text-lg font-black text-[#222237]">{value}</p>
-    </div>
-  );
-}
-
-function StandardTableRow({ item }: { item: StandardField }) {
-  return (
-    <div className="grid grid-cols-[0.9fr_1.1fr_1.2fr] items-center gap-3 px-3 py-4">
-      <p className="text-[12px] font-black leading-[1.35] text-[#222237]">
-        {item.label}
-      </p>
-
-      <p className="text-center text-[13px] font-black leading-[1.35] text-[#c46b8d]">
-        {item.value}
-      </p>
-
-      <p className="text-right text-[11px] font-bold leading-[1.45] text-[#6d6876]">
-        {item.note}
-      </p>
-    </div>
-  );
-}
-
-function OptionCard({ item }: { item: OptionItem }) {
-  const riskClass =
-    item.risk === "high"
-      ? "bg-[#fff1e8] text-[#e58a5c]"
-      : item.risk === "medium"
-        ? "bg-[#f8eef2] text-[#c46b8d]"
-        : "bg-[#eaf7ef] text-[#3ca56b]";
-
-  const riskLabel =
-    item.risk === "high"
-      ? "금액 변동 큼"
-      : item.risk === "medium"
-        ? "선택 주의"
-        : "부담 낮음";
-
-  return (
-    <div className="rounded-[22px] bg-[#fdfcff] p-4 ring-1 ring-[#ece8f0]">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[13px] font-black text-[#222237]">{item.title}</p>
-          <p className="mt-1 text-[11px] font-bold leading-5 text-[#6d6876]">
-            {item.desc}
-          </p>
+      <Section title="견적서 완성도" right={<span className="text-[22px] font-bold text-primary">{completeness}%</span>}>
+        <div className="h-2 overflow-hidden rounded-full bg-primary-soft">
+          <div className="h-full rounded-full bg-primary" style={{ width: `${completeness}%` }} />
         </div>
-
-        <p className="shrink-0 text-[15px] font-black text-[#c46b8d]">
-          {item.price}
+        <p className="text-[13px] text-fg-muted">
+          표준 항목 {totalCount}개 중 확인됨 {confirmedCount} · 확인 필요 {checkCount} · 미확인 {missingCount}
         </p>
-      </div>
+        <div className="overflow-hidden rounded-card ring-1 ring-border-default">
+          {standardFields
+            .filter((item) => item.status !== "missing")
+            .map((item) => (
+              <div key={item.id} className="grid grid-cols-[88px_1fr] gap-3 border-b border-border-default px-4 py-3 last:border-b-0">
+                <span className="text-[13px] text-fg-muted">{item.label}</span>
+                <span className="flex flex-col">
+                  <span className="text-[14px] font-semibold">{item.value}</span>
+                  {item.note && <span className="text-[12px] text-fg-muted">{item.note}</span>}
+                </span>
+              </div>
+            ))}
+        </div>
+      </Section>
 
-      <span
-        className={`mt-3 inline-flex rounded-full px-3 py-1 text-[10px] font-black ${riskClass}`}
-      >
-        {riskLabel}
+      <Section title="최종 금액을 바꾸는 옵션">
+        <div className="flex flex-col gap-2">
+          {optionItems.map((item) => (
+            <div key={item.id} className="flex items-start justify-between gap-3 rounded-card bg-bg-subtle p-4">
+              <span className="flex flex-col gap-1">
+                <span className="text-[15px] font-semibold">{item.title}</span>
+                <span className="text-[13px] text-fg-muted">{item.desc}</span>
+                <span className="mt-1">
+                  <Pill tone={item.risk === "high" ? "danger" : item.risk === "medium" ? "warn" : "success"}>
+                    {item.risk === "high" ? "금액 변동 큼" : item.risk === "medium" ? "선택 주의" : "부담 낮음"}
+                  </Pill>
+                </span>
+              </span>
+              <span className="flex-none text-[15px] font-bold text-primary">{item.price}</span>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="AI 해석">
+        <div className="overflow-hidden rounded-card ring-1 ring-border-default">
+          {[
+            ["기본가", "명확함", "기본 견적과 주요 제공 항목이 비교적 잘 정리되어 있어요.", true],
+            ["옵션", "주의", "대표 지정, 2인 촬영, 앨범, 출장비에 따라 최종가가 달라져요.", false],
+            ["계약 규정", "확인됨", "계약금, 잔금일, 취소 시점별 위약금 기준이 명시되어 있어요.", true],
+            ["최종 비용", "확인 필요", "내가 선택할 옵션을 포함한 최종 견적을 다시 받아야 해요.", false],
+          ].map(([t, v, d, ok]) => (
+            <div key={String(t)} className="flex flex-col gap-1 border-b border-border-default px-4 py-3 last:border-b-0">
+              <span className="flex items-center gap-2">
+                <b className="text-[15px]">{t}</b>
+                <Pill tone={ok ? "success" : "warn"}>{v}</Pill>
+              </span>
+              <span className="text-[13px] leading-5 text-fg-muted">{d}</span>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="내 선택 기준">
+        {preference?.combination && (
+          <p className="text-[14px] text-fg-muted">
+            <b className="text-fg-default">{preference.combination.title}</b> · {preference.combination.desc}
+          </p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          {selectedPreferences.map((item) => (
+            <Pill key={`${item.id}-${item.rank}`}>
+              {item.rank}순위 · {item.title}
+            </Pill>
+          ))}
+        </div>
+        <Card tone="subtle">
+          <b className="text-[14px] text-primary">{recommendation.level}</b>
+          <p className="mt-1 text-[14px] leading-6">{recommendation.action}</p>
+        </Card>
+      </Section>
+
+      {draft?.vendorName && draft.vendorName !== "업체명 미정" && <VendorReviews vendor={draft.vendorName} />}
+    </Page>
+  );
+}
+
+function MissingRow({ item }: { item: StandardField }) {
+  const missing = item.status === "missing";
+  return (
+    <div className={`flex items-start gap-3 rounded-card p-4 ${missing ? "bg-danger-soft" : "bg-warning-soft"}`}>
+      <span className={`mt-0.5 ${missing ? "text-danger" : "text-warning"}`}>
+        {missing ? <HelpCircle size={18} aria-hidden /> : <AlertTriangle size={18} aria-hidden />}
+      </span>
+      <span className="flex flex-col gap-0.5">
+        <b className="text-[15px]">{item.label}</b>
+        <span className="text-[14px] text-fg-default">{item.value}</span>
+        {item.note && <span className="text-[13px] text-fg-muted">{item.note}</span>}
       </span>
     </div>
   );
 }
 
-function SectionHeader({
-  title,
-  badge,
-  icon,
-}: {
-  title: string;
-  badge: string;
-  icon: ReactNode;
-}) {
+/** 견적의 업체 이름으로 계약 고객 후기를 함께 보여준다 */
+function VendorReviews({ vendor }: { vendor: string }) {
+  const { data } = useQuery({
+    queryKey: ["reviews", "summary-vendor", vendor],
+    queryFn: () => apiFetch<{ ok: boolean; summary: ReviewSummary }>("/api/reviews/summary", { query: { vendor } }),
+  });
   return (
-    <div className="flex items-center justify-between gap-3">
-      <div className="flex items-center gap-2">
-        <div className="text-[#c46b8d]">{icon}</div>
-        <h2 className="text-[20px] font-black leading-[1.35] tracking-[-0.055em]">
-          {title}
-        </h2>
-      </div>
-
-      <span className="rounded-full bg-[#f8eef2] px-3 py-1 text-xs font-black text-[#c46b8d]">
-        {badge}
-      </span>
-    </div>
-  );
-}
-
-function AnalysisCard({
-  title,
-  value,
-  desc,
-  level,
-}: {
-  title: string;
-  value: string;
-  desc: string;
-  level: "good" | "check" | "neutral";
-}) {
-  return (
-    <div className="rounded-[22px] bg-[#fdfcff] p-4 ring-1 ring-[#ece8f0]">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-[13px] font-black text-[#222237]">{title}</p>
-        <span
-          className={`rounded-full px-2 py-1 text-[10px] font-black ${
-            level === "good"
-              ? "bg-[#f8eef2] text-[#c46b8d]"
-              : level === "check"
-                ? "bg-[#fff3e8] text-[#e58a5c]"
-                : "bg-[#f1eef3] text-[#8b7d86]"
-          }`}
-        >
-          {value}
-        </span>
-      </div>
-
-      <p className="mt-3 text-xs font-bold leading-5 text-[#6d6876]">
-        {desc}
-      </p>
-    </div>
-  );
-}
-
-function MissingCard({ item }: { item: StandardField }) {
-  const isMissing = item.status === "missing";
-
-  return (
-    <div
-      className={`rounded-[22px] p-4 ring-1 ${
-        isMissing
-          ? "bg-[#fff8f4] ring-[#f4d8c7]"
-          : "bg-[#f8eef2] ring-[#ecd2dd]"
-      }`}
-    >
-      <div className="flex items-start gap-3">
-        <div
-          className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
-            isMissing
-              ? "bg-[#e58a5c] text-white"
-              : "bg-[#c46b8d] text-white"
-          }`}
-        >
-          {isMissing ? <HelpCircle size={16} /> : <AlertTriangle size={15} />}
-        </div>
-
-        <div>
-          <p className="text-sm font-black text-[#222237]">{item.label}</p>
-          <p className="mt-1 text-sm font-bold text-[#6d6876]">
-            {item.value}
-          </p>
-          <p className="mt-2 text-xs font-bold leading-5 text-[#6d6876]">
-            {item.note}
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function QuestionItem({ text }: { text: string }) {
-  return (
-    <div className="rounded-[18px] bg-[#f8eef2] px-4 py-4 text-[13px] font-black leading-6 text-[#222237]">
-      {text}
-    </div>
+    <Section title={`${vendor} 계약 고객 후기`}>
+      {data ? <ReviewSummaryView summary={data.summary} /> : <div className="h-20 animate-pulse rounded-card bg-bg-subtle" />}
+    </Section>
   );
 }

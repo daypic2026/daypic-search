@@ -1,3 +1,4 @@
+import GobomHeader from "./components/GobomHeader";
 import QuoteBottomNav from "./components/QuoteBottomNav";
 
 export default function TestLayout({
@@ -7,6 +8,7 @@ export default function TestLayout({
 }) {
   return (
     <>
+      <GobomHeader />
       {children}
       <QuoteBottomNav />
     </>

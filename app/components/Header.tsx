@@ -16,6 +16,9 @@ export default function Header() {
     signOut({ callbackUrl: "/" });
   }
 
+  // 고봄(/test)은 자기 헤더(GobomHeader)를 쓴다
+  if (pathname?.startsWith("/test")) return null;
+
   const displayName = me?.name || me?.email || "사용자";
 
   const baseButtonClass =

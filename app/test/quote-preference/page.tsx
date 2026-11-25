@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Page, PageTitle, PrimaryButton, Section } from "../components/ui";
 
 type QuoteDraft = {
   category: string;
@@ -413,168 +413,73 @@ export default function QuotePreferencePage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#fdfcff] text-[#222237]">
-      <div className="mx-auto min-h-screen max-w-5xl px-5 pb-52 pt-5 sm:px-8 lg:px-10">
-        <section className="relative overflow-hidden rounded-[30px] bg-white px-6 py-7 shadow-sm ring-1 ring-[#ece8f0] sm:px-10 sm:py-10">
-          <div className="absolute -right-14 -top-14 h-36 w-36 rounded-full bg-[#f4e8f0]" />
+    <Page
+      cta={
+        <PrimaryButton onClick={handleNext} disabled={!canProceed}>
+          {canProceed ? `이 기준으로 결과 보기 (${selected.length})` : "기준을 하나 이상 골라주세요"}
+        </PrimaryButton>
+      }
+    >
+      <PageTitle
+        back="/test/quote-add"
+        eyebrow={`${categoryLabel} · 선택 기준`}
+        title={<>무엇을 중요하게<br />볼지 골라주세요</>}
+        desc="고른 순서대로 1순위부터 반영돼요. 최대 5개까지."
+      />
 
-          <div className="relative z-10">
-            <div className="flex items-center justify-between gap-3">
-              <Link
-                href="/test"
-                className="inline-flex rounded-full bg-[#f7edf3] px-4 py-2 text-xs font-extrabold text-[#c46b8d] ring-1 ring-[#efe1e8]"
+      <Section title="빠르게 고르기">
+        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
+          {combinations.map((combo) => {
+            const on = selectedComboId === combo.id;
+            return (
+              <button
+                key={combo.id}
+                type="button"
+                onClick={() => applyCombination(combo)}
+                aria-pressed={on}
+                className={`w-[200px] flex-none rounded-card p-4 text-left transition active:scale-[0.98] ${
+                  on ? "bg-primary text-fg-on-primary" : "bg-bg-subtle text-fg-default"
+                }`}
               >
-                고봄
-              </Link>
-
-              <Link
-                href="/test/quote-box"
-                className="inline-flex rounded-full bg-white px-4 py-2 text-xs font-extrabold text-[#c46b8d] shadow-sm ring-1 ring-[#efe1e8]"
-              >
-                내 견적함 ›
-              </Link>
-            </div>
-
-            <div className="mt-8 sm:mt-10">
-              <p className="text-sm font-black text-[#c46b8d]">
-                {categoryLabel} 선택 기준
-              </p>
-
-              <h1 className="mt-3 text-[28px] font-black leading-[1.22] tracking-[-0.055em] sm:text-[42px]">
-                선택할 때
-                <br />
-                <span className="text-[#c46b8d]">무엇을 중요하게 볼지</span>
-                <br />
-                알려주세요
-              </h1>
-
-              <p className="mt-4 max-w-2xl text-[14px] leading-6 text-[#6d6876] sm:text-[16px] sm:leading-7">
-                추천 조합을 선택하거나 직접 최대 5개까지 고를 수 있어요.
-                선택한 순서는 결과 추천과 업체 인사이트에 반영돼요.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="mt-5 rounded-[30px] bg-[#222237] p-5 text-white shadow-sm sm:p-7">
-          <p className="text-sm font-black text-[#e5a9bf]">현재 분석 업종</p>
-          <h2 className="mt-2 text-2xl font-black tracking-[-0.04em]">
-            {categoryLabel}
-          </h2>
-          <p className="mt-3 text-sm leading-6 text-white/75">
-            최대 5개까지 선택할 수 있어요. 선택한 순서대로 1순위부터
-            5순위까지 저장돼요.
-          </p>
-        </section>
-
-        <section className="mt-5 rounded-[30px] bg-white p-5 shadow-sm ring-1 ring-[#ece8f0] sm:p-7">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-black text-[#c46b8d] tracking-[-0.04em]">
-              추천 조합
-            </h2>
-
-            <span className="rounded-full bg-[#f8eef2] px-3 py-1 text-xs font-black text-[#c46b8d]">
-              빠른 선택
-            </span>
-          </div>
-
-          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {combinations.map((combo) => {
-              const isSelected = selectedComboId === combo.id;
-
-              return (
-                <button
-                  key={combo.id}
-                  type="button"
-                  onClick={() => applyCombination(combo)}
-                  className={`rounded-[22px] border p-4 text-left transition active:scale-[0.98] ${
-                    isSelected
-                      ? "border-[#c46b8d] bg-[#f8eef2]"
-                      : "border-[#ece8f0] bg-[#fdfcff]"
-                  }`}
-                >
-                  <p className="text-[15px] font-black text-[#222237]">
-                    {combo.title}
-                  </p>
-                  <p className="mt-2 text-xs font-bold leading-5 text-[#6d6876]">
-                    {combo.desc}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="mt-5 rounded-[30px] bg-white p-5 shadow-sm ring-1 ring-[#ece8f0] sm:p-7">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-black tracking-[-0.04em]">
-              직접 선택하기
-            </h2>
-
-            <span className="rounded-full bg-[#f8eef2] px-3 py-1 text-xs font-black text-[#c46b8d]">
-              {selected.length} / {MAX_SELECTED}
-            </span>
-          </div>
-
-          <div className="mt-4 rounded-[20px] bg-[#fdfcff] p-4 ring-1 ring-[#ece8f0]">
-            <p className="text-sm font-black text-[#c46b8d]">
-              공통 기준 + {categoryLabel} 전용 기준
-            </p>
-            <p className="mt-1 text-xs font-bold leading-5 text-[#6d6876]">
-              추천 조합을 고른 뒤 세부 기준을 바꿔도 돼요.
-            </p>
-          </div>
-
-          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {options.map((option) => {
-              const rank = getRank(option.id);
-              const isSelected = rank !== null;
-
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={() => toggleOption(option.id)}
-                  className={`relative rounded-[22px] border p-4 text-left transition active:scale-[0.98] ${
-                    isSelected
-                      ? "border-[#c46b8d] bg-[#f8eef2]"
-                      : "border-[#ece8f0] bg-[#fdfcff]"
-                  }`}
-                >
-                  {rank && (
-                    <div className="absolute right-4 top-4 rounded-full bg-[#c46b8d] px-3 py-1 text-xs font-black text-white">
-                      {rank}순위
-                    </div>
-                  )}
-
-                  <p className="pr-16 text-[15px] font-black text-[#222237]">
-                    {option.title}
-                  </p>
-                  <p className="mt-2 text-xs font-bold leading-5 text-[#6d6876]">
-                    {option.desc}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      </div>
-
-      <div className="fixed bottom-[74px] left-0 right-0 z-40 bg-gradient-to-t from-[#fdfcff] via-[#fdfcff] to-transparent px-5 pb-4 pt-8">
-        <div className="mx-auto max-w-5xl">
-          <button
-            onClick={handleNext}
-            disabled={!canProceed}
-            className={`flex h-[56px] w-full items-center justify-center rounded-[22px] text-[15px] font-black transition active:scale-[0.98] ${
-              canProceed
-                ? "bg-[#c46b8d] text-white shadow-lg shadow-[#c46b8d]/25"
-                : "bg-[#f1e6eb] text-[#a99ba4]"
-            }`}
-          >
-            선택 기준 반영하기
-          </button>
+                <p className="text-[15px] font-bold">{combo.title}</p>
+                <p className={`mt-1.5 text-[13px] leading-5 ${on ? "text-fg-on-primary/85" : "text-fg-muted"}`}>{combo.desc}</p>
+              </button>
+            );
+          })}
         </div>
-      </div>
-    </main>
+      </Section>
+
+      <Section title="직접 고르기" right={<span className="text-[14px] font-semibold text-primary">{selected.length} / {MAX_SELECTED}</span>}>
+        <div className="flex flex-col gap-2">
+          {options.map((option) => {
+            const rank = getRank(option.id);
+            const on = rank !== null;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => toggleOption(option.id)}
+                aria-pressed={on}
+                className={`flex items-center gap-4 rounded-card px-4 py-3.5 text-left transition active:scale-[0.99] ${
+                  on ? "bg-primary-soft ring-2 ring-primary" : "bg-bg-subtle"
+                }`}
+              >
+                <span
+                  className={`flex h-8 w-8 flex-none items-center justify-center rounded-full text-[13px] font-bold ${
+                    on ? "bg-primary text-fg-on-primary" : "bg-bg-base text-fg-subtle ring-1 ring-border-default"
+                  }`}
+                >
+                  {rank ?? ""}
+                </span>
+                <span className="flex flex-col">
+                  <span className="text-[15px] font-semibold">{option.title}</span>
+                  <span className="text-[13px] text-fg-muted">{option.desc}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </Section>
+    </Page>
   );
 }
