@@ -66,7 +66,7 @@ function ShareImage() {
         <div className="relative z-10">
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm font-black text-[#c46b8d]">
-              DayPic AI Quote
+              고봄 AI 견적 분석
             </p>
 
             <span className="rounded-full bg-white px-3 py-1.5 text-[11px] font-black text-[#c46b8d] shadow-sm ring-1 ring-[#efe1e8]">
@@ -173,7 +173,7 @@ function ShareImage() {
           </p>
 
           <p className="mt-3 text-center text-xs font-black text-[#c46b8d]">
-            DayPic AI Quote
+            고봄 AI 견적 분석
           </p>
         </div>
       </div>

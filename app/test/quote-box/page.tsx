@@ -399,7 +399,7 @@ function FolderHome({ onOpenCategory }: { onOpenCategory: (id: string) => void }
       <section className="mt-5 rounded-[30px] bg-[#222237] p-6 text-white">
         <div className="flex gap-4">
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-black text-[#f2b6c9]">DayPic 견적함</p>
+            <p className="text-sm font-black text-[#f2b6c9]">고봄 견적함</p>
             <h1 className="mt-3 text-[30px] font-black leading-tight tracking-[-0.07em]">
               받은 견적을
               <br />

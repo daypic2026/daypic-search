@@ -424,7 +424,7 @@ export default function QuotePreferencePage() {
                 href="/test"
                 className="inline-flex rounded-full bg-[#f7edf3] px-4 py-2 text-xs font-extrabold text-[#c46b8d] ring-1 ring-[#efe1e8]"
               >
-                DayPic 2.0
+                고봄
               </Link>
 
               <Link

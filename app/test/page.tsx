@@ -28,7 +28,7 @@ export default function HomePage() {
       <div className="mx-auto flex w-full max-w-[720px] flex-col gap-10 px-5 pb-32 pt-8">
         <section className="flex flex-col gap-5">
           <div className="flex items-start justify-between gap-4">
-            <span className="rounded-full bg-primary-soft px-3 py-1.5 text-[12px] font-semibold text-primary-active">DayPic 2.0</span>
+            <span className="rounded-full bg-primary-soft px-3 py-1.5 text-[12px] font-semibold text-primary-active">고봄</span>
             <div className="relative h-[84px] w-[104px] flex-none">
               <Image src="/daypic2/character1.png" alt="" fill priority className="object-contain" />
             </div>
@@ -54,7 +54,7 @@ export default function HomePage() {
         </section>
 
         <section className="flex flex-col gap-4">
-          <h2 className="text-[22px] font-bold leading-[1.35]">데이픽 후기는 이렇게 달라요</h2>
+          <h2 className="text-[22px] font-bold leading-[1.35]">고봄 후기는 이렇게 달라요</h2>
           <div className="flex flex-col gap-3">
             {promises.map(({ icon: Icon, title, desc }) => (
               <div key={title} className="flex items-start gap-4 rounded-card bg-bg-subtle p-5">

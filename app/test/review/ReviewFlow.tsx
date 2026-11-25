@@ -417,7 +417,7 @@ export default function ReviewFlow() {
           </section>
 
           <Link href="/test" className="flex h-[52px] items-center justify-center rounded-button bg-fg-default text-[16px] font-bold text-fg-on-primary">
-            데이픽 둘러보기
+            고봄 둘러보기
           </Link>
         </div>
       </main>
@@ -435,7 +435,7 @@ export default function ReviewFlow() {
               </button>
             ) : (
               <span className="text-[15px] font-bold">
-                day<span className="text-primary">pic</span> <span className="font-medium text-fg-muted">후기</span>
+                고봄 <span className="font-medium text-fg-muted">후기</span>
               </span>
             )}
             <span className="text-[13px] text-fg-muted">

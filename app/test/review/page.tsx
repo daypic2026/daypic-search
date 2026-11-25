@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import ReviewFlow from "./ReviewFlow";
 
-export const metadata = { title: "후기 남기기 | DayPic" };
+export const metadata = { title: "후기 남기기 | 고봄" };
 
 export default function ReviewPage() {
   return (

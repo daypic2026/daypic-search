@@ -59,7 +59,7 @@ export default function QuoteAddPage() {
             <div className="relative h-[110px] w-[145px] sm:h-[155px] sm:w-[205px]">
               <Image
                 src="/daypic2/character1.png"
-                alt="DayPic 견적 입력 캐릭터"
+                alt="고봄 견적 입력 캐릭터"
                 fill
                 priority
                 className="object-contain"
@@ -73,7 +73,7 @@ export default function QuoteAddPage() {
                 href="/test"
                 className="inline-flex rounded-full bg-[#f7edf3] px-4 py-2 text-xs font-extrabold text-[#c46b8d] ring-1 ring-[#efe1e8]"
               >
-                DayPic 2.0
+                고봄
               </Link>
 
               
