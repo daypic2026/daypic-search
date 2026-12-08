@@ -16,7 +16,7 @@ export default function Header() {
     signOut({ callbackUrl: "/" });
   }
 
-  const displayName = me?.name || me?.email || "사용자";
+  // 고봄 후기 독립 화면은 자체 헤더를 사용해요.\n  if (pathname === "/review" || pathname.startsWith("/review/")) return null;\n\n  const displayName = me?.name || me?.email || "사용자";
 
   const baseButtonClass =
     "inline-flex h-10 items-center justify-center rounded-full border border-[#ddd3ef] bg-white px-4 text-[12px] font-semibold text-[#5f5873] transition md:text-sm hover:bg-[#2f2552] hover:text-white hover:border-[#2f2552]";
