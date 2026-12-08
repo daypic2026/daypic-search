@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { ArrowLeft, ArrowRight, Camera, Check, ChevronRight, ClipboardCheck, Heart, ShieldCheck, Sparkles, Star } from "lucide-react";
 
 type Question = {
@@ -84,12 +84,12 @@ export default function GovomStandaloneReviewPage() {
   };
 
   const overall = average(strengths.map(([id]) => id));
-  const categories = useMemo(() => [
+  const categories = [
     { label: "상담·소통", score: average(["consultation", "preparation", "comfort"]) },
     { label: "현장 진행", score: average(["punctuality", "direction", "posing"]) },
     { label: "사진 결과", score: average(["style", "variety", "retouch"]) },
     { label: "계약 안내", score: average(["contract"]) },
-  ], [answers]);
+  ];
 
   const positives = strengths.filter(([id]) => (scored(id) ?? 0) >= 4).map(([, label]) => label);
   const cautions = strengths.filter(([id]) => (scored(id) ?? 5) <= 2).map(([, label]) => label);
